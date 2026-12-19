@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE FIFTEEN CONNECT</title>
+<style>
+body{margin:0;font-family:Arial;background:#f0f0f0;padding-bottom:80px}
+.topbar{background:#4B0082;color:white;padding:15px;text-align:center;font-weight:bold;font-size:18px;position:sticky;top:0;z-index:10}
+.topbar span{color:#FFD700}
+.stories{display:flex;gap:12px;padding:12px;background:white;overflow-x:auto}
+.story{text-align:center;min-width:70px}
+.story img{width:60px;height:60px;border-radius:50%;border:3px solid #FFD700}
+.story p{font-size:12px;margin:5px 0 0}
+.card{background:white;margin:12px;border-radius:15px;padding:15px}
+.profile{display:flex;align-items:center;gap:10px;cursor:pointer}
+.profile img{width:50px;height:50px;border-radius:50%}
+.name{font-weight:bold;margin:0}
+.user{color:grey;font-size:13px;margin:0}
+.badge{background:gold;padding:2px 7px;border-radius:10px;font-size:12px}
+.tick{color:#1DA1F2}
+.wbadge{background:#7B2FF7;color:white;padding:2px 7px;border-radius:10px;font-size:12px}
+.post-img{width:100%;border-radius:12px;margin-top:10px}
+.actions{display:flex;justify-content:space-between;margin-top:10px}
+.actions button{border:none;background:#f5f5f5;padding:8px 12px;border-radius:20px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #ddd;z-index:10}
+.bottom button{border:none;background:none;font-size:16px;font-weight:bold}
+.bottom button.active{color:#4B0082}
+.page{display:none;padding:10px}
+.page.active{display:block}
+.profile-big{text-align:center;background:white;padding:20px;border-radius:15px;margin:12px}
+.profile-big img{width:100px;height:100px;border-radius:50%;border:3px solid gold}
+.stats{display:flex;justify-content:space-around;margin:15px 0}
+.followBtn{background:#4B0082;color:white;border:none;padding:10px 25px;border-radius:20px;font-size:15px}
+.chatbox{background:white;border-radius:15px;padding:15px;margin:12px}
+.msg{background:#EDE7F6;padding:10px;border-radius:12px;margin:8px 0;max-width:80%}
+.msg.me{background:#4B0082;color:white;margin-left:auto}
+.wallet{background:white;border-radius:15px;padding:20px;margin:12px;text-align:center}
+.big{font-size:28px;font-weight:bold}
+.hidden{display:none}
+input{width:90%;padding:10px;border-radius:20px;border:1px solid #ddd;margin:10px 0}
+</style>
+</head>
+<body>
+
+<div class="topbar">THE FIFTEEN <span>CONNECT</span></div>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page active">
+  <div class="stories">
+    <div class="story" onclick="showProfile('munga')"><img src="https://i.pravatar.cc/100?img=12"><p>Munga</p></div>
+    <div class="story" onclick="showProfile('linesman')"><img src="https://i.pravatar.cc/100?img=33"><p>Linesman</p></div>
+    <div class="story"><img src="https://i.pravatar.cc/100?img=5"><p>Squad</p></div>
+  </div>
+
+  <!-- POST 1 - MUNGA -->
+  <div class="card">
+    <div class="profile" onclick="showProfile('munga')">
+      <img src="https://i.pravatar.cc/100?img=12">
+      <div><p class="name">Munga Goon <span class="badge">15</span> <span class="tick">✔</span></p><p class="user">@munga15 • 2m ago</p></div>
+    </div>
+    <p>Where The Squad Connects. Built by Munga Goon + Linesman. Waziza Ventures. 🔥</p>
+    <img src="https://picsum.photos/500/300?random=1" class="post-img">
+    <div class="actions">
+      <button onclick="like(this)">❤️ Like <span>0</span></button>
+      <button onclick="alert('Comment - Coming in V1')">💬 Comment</button>
+      <button>↗️ Share</button>
+    </div>
+  </div>
+
+  <!-- POST 2 - LINESMAN -->
+  <div class="card">
+    <div class="profile" onclick="showProfile('linesman')">
+      <img src="https://i.pravatar.cc/100?img=33">
+      <div><p class="name">Linesman <span class="wbadge">W</span> <span class="tick">✔</span></p><p class="user">@linesman • 10m ago</p></div>
+    </div>
+    <p>Day 1 building THE FIFTEEN CONNECT. HTML + CSS + JS. We are not waiting. We are building. 💪</p>
+    <img src="https://picsum.photos/500/300?random=2" class="post-img">
+    <div class="actions">
+      <button onclick="like(this)">❤️ Like <span>0</span></button>
+      <button onclick="alert('Comment - Coming in V1')">💬 Comment</button>
+      <button>↗️ Share</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div id="profilePage" class="page">
+  <div class="profile-big">
+    <img id="pImg" src="https://i.pravatar.cc/100?img=12">
+    <h2 id="pName">Munga Goon</h2>
+    <p id="pUser">@munga15</p>
+    <p id="pBio">Founder - THE FIFTEEN CONNECT | Fifteen Squad | Waziza Ventures</p>
+    <div class="stats">
+      <div><b>998.7K</b><br>Followers</div>
+      <div><b>150</b><br>Following</div>
+      <div><b>45</b><br>Posts</div>
+    </div>
+        <button class="followBtn" onclick="this.textContent='Following ✓'">Follow</button>
+    <button class="followBtn" style="background:gold;color:black;margin-left:5px" onclick="openEdit()">✏️ Edit Profile</button>
+  </div>
+
+  <!-- EDIT FORM - Hidden at first -->
+  <div id="editForm" class="card" style="display:none">
+    <h3>Edit Profile</h3>
+    <p>Profile Name</p>
+    <input id="editName" placeholder="Munga Goon">
+    <p>Username</p>
+    <input id="editUser" placeholder="@munga15">
+    <p>Bio</p>
+    <input id="editBio" placeholder="Founder - THE FIFTEEN CONNECT">
+    <p>Profile Picture Link</p>
+    <input id="editImg" placeholder="Paste image link here">
+    <button class="followBtn" onclick="saveProfile()">Save Changes</button>
+    <button class="followBtn" style="background:grey" onclick="closeEdit()">Cancel</button>
+  </div>
+  </div>
+  <div class="card"><p><b>Posts by this user will show here in V1</b></p><p>Post 1 • Post 2 • Post 3</p></div>
+</div>
+
+<!-- CHAT PAGE -->
+<div id="chatPage" class="page">
+  <div class="chatbox">
+    <h3>Chat - Linesman</h3>
+    <div class="msg">Yo Munga, the hub structure is looking clean 🔥</div>
+    <div class="msg me">Yes bro, we are building for real. Waziza Ventures.</div>
+    <div class="msg">Let's finish V1 this week.</div>
+    <input placeholder="Type a message...">
+    <button class="followBtn" onclick="alert('Chat will work with Firebase in V2')">Send</button>
+  </div>
+  <div class="chatbox"><h3>Group: Fifteen Squad Official</h3><p>15 members • Last message: Let's gooo 🔥</p></div>
+  <div class="chatbox"><h3>Group: Waziza Ventures Group</h3><p>2 members • Last message: Roadmap done ✅</p></div>
+</div>
+
+<!-- WALLET PAGE -->
+<div id="walletPage" class="page">
+  <div class="wallet">
+    <p>Creator Wallet - Munga Goon</p>
+    <p class="big">KSh 0</p>
+    <p>Total Earned: KSh 0 • Withdraw at KSh 500 via M-Pesa</p>
+    <button class="followBtn" onclick="alert('Tips: Rose KSh 100, Lion KSh 500 - Coming in V3')">Tip Creator</button>
+    <p style="margin-top:15px">Blue Tick: KSh 500/month • Paid Verification</p>
+    <button class="followBtn" style="background:gold;color:black" onclick="alert('Verification - Coming in V3')">Get Blue Tick ✔</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom">
+  <button id="btnHome" class="active" onclick="showPage('homePage',this)">🏠 Home</button>
+  <button onclick="showPage('chatPage',this)">💬 Chat</button>
+  <button onclick="alert('Create Post - Coming in V1')">➕ Create</button>
+  <button onclick="showPage('walletPage',this)">💰 Wallet</button>
+  <button onclick="showProfile('munga')">👤 Profile</button>
+</div>
+
+<script>
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showProfile(who){
+  showPage('profilePage', null);
+  if(who==='munga'){
+    document.getElementById('pImg').src='https://i.pravatar.cc/100?img=12';
+    document.getElementById('pName').textContent='Munga Goon';
+    document.getElementById('pUser').textContent='@munga15';
+    document.getElementById('pBio').textContent='Founder - THE FIFTEEN CONNECT | Fifteen Squad | Waziza Ventures';
+  } else {
+    document.getElementById('pImg').src='https://i.pravatar.cc/100?img=33';
+    document.getElementById('pName').textContent='Linesman';
+    document.getElementById('pUser').textContent='@linesman';
+    document.getElementById('pBio').textContent='Co-Developer - THE FIFTEEN CONNECT | Waziza Ventures';
+  }
+}
+
+function openEdit(){
+  document.getElementById('editForm').style.display = 'block';
+  document.getElementById('editName').value = document.getElementById('pName').textContent;
+  document.getElementById('editUser').value = document.getElementById('pUser').textContent;
+  document.getElementById('editBio').value = document.getElementById('pBio').textContent;
+}
+
+function closeEdit(){
+  document.getElementById('editForm').style.display = 'none';
+}
+
+function saveProfile(){
+  let newName = document.getElementById('editName').value;
+  let newUser = document.getElementById('editUser').value;
+  let newBio = document.getElementById('editBio').value;
+  let newImg = document.getElementById('editImg').value;
+  if(newName) document.getElementById('pName').textContent = newName;
+  if(newUser) document.getElementById('pUser').textContent = newUser;
+  if(newBio) document.getElementById('pBio').textContent = newBio;
+  if(newImg) document.getElementById('pImg').src = newImg;
+  localStorage.setItem('myName', newName);
+  localStorage.setItem('myUser', newUser);
+  localStorage.setItem('myBio', newBio);
+  localStorage.setItem('myImg', newImg);
+  closeEdit();
+  alert('Profile Saved ✅');
+}
+
+function like(btn){
+  let span = btn.querySelector('span');
+  let num = parseInt(span.textContent);
+  if(btn.style.background === 'rgb(255, 221, 221)'){
+    span.textContent = num - 1;
+    btn.style.background = '#f5f5f5';
+  } else {
+    span.textContent = num + 1;
+    btn.style.background = '#ffdddd';
+  }
+}
+
+window.onload = function(){
+  let savedName = localStorage.getItem('myName');
+  let savedUser = localStorage.getItem('myUser');
+  let savedBio = localStorage.getItem('myBio');
+  let savedImg = localStorage.getItem('myImg');
+  if(savedName) document.getElementById('pName').textContent = savedName;
+  if(savedUser) document.getElementById('pUser').textContent = savedUser;
+  if(savedBio) document.getElementById('pBio').textContent = savedBio;
+  if(savedImg) document.getElementById('pImg').src = savedImg;
+}
+</script>
+</body>
+</html>
