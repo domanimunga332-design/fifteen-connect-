@@ -143,15 +143,21 @@ input{width:90%;padding:10px;border-radius:20px;border:1px solid #ddd;margin:10p
   </div>
 </div>
 
-<!-- BOTTOM NAV -->
+<!-- CREATE PAGE -->
+<div id="createPage" class="page">
+  <div style="padding:15px">
+    <h3>Create Post</h3>
+    <textarea id="postInput" placeholder="What's happening, Fifteen?" style="width:100%;height:100px;padding:10px;border-radius:10px"></textarea>
+    <button class="followBtn" style="width:100%;margin-top:10px" onclick="createPost()">Post</button>
+  </div>
+</div><!-- BOTTOM NAV -->
 <div class="bottom">
   <button id="btnHome" class="active" onclick="showPage('homePage',this)">🏠 Home</button>
   <button onclick="showPage('chatPage',this)">💬 Chat</button>
-  <button onclick="alert('Create Post - Coming in V1')">➕ Create</button>
+<button onclick="showPage('createPage',this)">+ Create</button>
   <button onclick="showPage('walletPage',this)">💰 Wallet</button>
   <button onclick="showProfile('munga')">👤 Profile</button>
 </div>
-
 <script>
 function showPage(id, btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -226,6 +232,23 @@ window.onload = function(){
   if(savedBio) document.getElementById('pBio').textContent = savedBio;
   if(savedImg) document.getElementById('pImg').src = savedImg;
 }
-</script>
+function createPost() {
+  let input = document.getElementById("postInput");
+  let text = input.value.trim();
+  if (text === "") {
+    alert("Type something first!");
+    return;
+  }
+
+  let home = document.getElementById("homePage");
+  let div = document.createElement("div");
+  div.className = "card";
+  div.innerHTML = "<b>You</b><p>" + text + "</p><button onclick='likePost(this)'>❤️ Like <span>0</span></button>";
+  home.prepend(div);
+
+  input.value = "";
+  showPage('homePage', document.querySelector('.navBtn'));
+  alert("Posted!");
+}</script>
 </body>
 </html>
