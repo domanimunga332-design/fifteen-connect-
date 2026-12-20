@@ -1,39 +1,78 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fifteen Connect</title><link rel="stylesheet" href="style.css"></head><body>
-<div id="splash" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#0F1419;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999"><div style="font-size:80px">⚡</div><h1 style="color:#1DA1F2;font-size:42px;margin:5px">Fifteen Connect</h1><p style="color:#8899A6">Built for Creators • Mombasa</p><p id="splashText" style="color:#fff">Connecting to Cloud...</p></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fifteen Connect</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
 
-<div id="authPage" class="page"><div style="font-size:60px;margin-top:30px;text-align:center">⚡</div><h1 style="color:#1DA1F2;text-align:center">Fifteen Connect</h1><p style="color:#8899A6;text-align:center">Welcome • 1 Phone = 1 Account • <span id="cloudStatus" style="color:#FFC107">Connecting...</span></p><div id="authStep1"><input id="authPhone" placeholder="Phone 07XX XXX XXX"><button class="btn-blue" style="width:100%;margin-top:10px" onclick="sendAuthOTP()">Send OTP</button></div><div id="authStep2" style="display:none"><input id="authOTP" placeholder="Enter OTP - Demo 1234"><input id="authUsername" placeholder="Choose Username e.g @munga"><button class="btn-blue" style="width:100%;margin-top:10px" onclick="verifyAuth()">Verify & Enter App</button></div></div>
+<div class="top"><b>🇰🇪 FIFTEEN CONNECT</b><span id="myName">Not logged in</span></div>
 
-<div class="header" id="mainHeader" style="display:none"><div class="logo">Fifteen Connect</div><div><button onclick="toggleTheme()" style="background:none;border:none;font-size:20px">🌗</button> <span onclick="showPage('settingsPage')">⚙️</span></div></div>
+<div id="loginBox" class="card">
+<h3>Login / Create Account</h3>
 
-<div id="homePage" class="page">
-  <div class="storyRow" id="storyRow"><div class="storyCircle" onclick="addStory()"><div>+</div>Your Story</div><div class="storyCircle" onclick="viewStory('Linesman')"><div>⚡</div>Linesman</div><div class="storyCircle" onclick="viewStory('Kamau')"><div>K</div>Kamau</div></div>
-  <input id="postInput" placeholder="What's happening? #FifteenConnect #FifteenSquad #Waziza">
-  <p>📷 Photos (max 4) <input type="file" id="photoInput" accept="image/*" multiple></p>
-  <p>🎥 Video (max 60s) <input type="file" id="videoInput" accept="video/*"></p>
-  <button class="btn-blue" style="width:100%" onclick="createPost()">Post</button>
-  <p id="feedStatus" style="font-size:12px;color:#8899A6">🌐 Live Feed - Everyone sees same posts</p>
-  <div style="margin-top:10px"><button onclick="sortFeed('latest')">Latest</button><button onclick="sortFeed('liked')">Most Liked</button><button onclick="showPage('savedPage')">🔖 Saved</button></div>
-  <div id="feed" style="margin-top:10px"></div>
+<div class="tabs">
+<button id="phoneTabBtn" onclick="showLogin('phone')">📱 Phone</button>
+<button id="emailTabBtn" class="sec" onclick="showLogin('email')">📧 Email</button>
 </div>
 
-<div id="savedPage" class="page"><h3>🔖 Saved Posts</h3><div id="savedList"><p>No saved posts yet.</p></div></div>
-<div id="explorePage" class="page"><h3>🔥 Trending in Kenya</h3><input placeholder="Search #hashtags" oninput="doSearch()"><div class="card"><div style="padding:10px 0;border-bottom:1px solid var(--border)" onclick="searchTag('FifteenConnect')"><b>#FifteenConnect</b><br><span style="font-size:12px;color:#8899A6">12.4K posts</span></div><div style="padding:10px 0" onclick="searchTag('FifteenSquad')"><b>#FifteenSquad</b><br><span style="font-size:12px;color:#8899A6">8.2K posts</span></div><div style="padding:10px 0" onclick="searchTag('Waziza')"><b>#Waziza</b><br><span style="font-size:12px;color:#8899A6">5.1K posts</span></div></div><h3>Who to Follow</h3><div id="exploreUsers"><p>Loading users from cloud...</p></div><div id="searchResults"></div></div>
-<div id="searchPage" class="page"><h3>Search</h3><input id="searchInput" placeholder="Search people, #hashtags" oninput="doSearch()"><div id="searchResults2"></div></div>
-<div id="notifPage" class="page"><h3>Notifications</h3><div style="display:flex;gap:6px;margin-bottom:10px"><button onclick="filterNotif('all')">All</button><button onclick="filterNotif('like')">Likes</button><button onclick="filterNotif('follow')">Follows</button><button onclick="filterNotif('gift')">Gifts</button></div><div id="notifList"><div class="card" data-type="like">❤️ <b>Linesman</b> liked your post • 2m</div><div class="card" data-type="follow">👤 <b>Kamau</b> started following you • 10m <button class="btn-blue" onclick="toggleFollow(this)" style="padding:5px 12px">Follow Back</button></div><div class="card" data-type="gift">🎁 <b>Waziza</b> sent you a 💎 Diamond Gift - KSh 500 • 1h</div></div><button onclick="clearNotif()" style="width:100%;background:#222;color:#fff;border:1px solid #333;padding:10px;border-radius:10px">Clear All</button></div>
-<div id="messagesPage" class="page"><h3>Chat</h3><select id="chatSelect" onchange="openChat()"><option value="Linesman">Linesman - 1 to 1 • Online 🟢</option><option value="Kamau">Kamau - 1 to 1</option><option value="Fifteen Squad Official Group">Fifteen Squad Official Group</option><option value="Waziza Ventures Group">Waziza Ventures Group</option></select><div class="chatBox" id="chatBox"><div class="msg other">Yo hub is live 🔥</div></div><p id="typing" style="color:#1DA1F2;font-size:12px"></p><input id="chatInput" placeholder="Type message..." oninput="showTyping()"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn-blue" onclick="sendChat()">Send</button><button onclick="sendPhotoChat()">📷 Photo</button><button onclick="sendVoiceChat()">🎤 Voice Note</button><button class="giftBtn" onclick="sendGiftChat()">🎁 Send Gift</button></div></div>
+<!-- PHONE LOGIN -->
+<div id="phoneLogin">
+<input id="phone" type="tel" placeholder="0798512453" value="0798512453">
+<div id="recaptcha-container"></div>
+<button onclick="sendOTP()">SEND REAL OTP</button>
+<div id="otpBox" class="hidden">
+<input id="otp" placeholder="6-digit SMS code" maxlength="6">
+<button onclick="verifyOTP()">VERIFY & CONTINUE</button>
+</div>
+</div>
 
-<div id="profilePage" class="page"><div style="text-align:center"><div style="height:110px;background:linear-gradient(90deg,#FFC107,#FF8A00);border-radius:12px;position:relative"><img id="coverImg" style="width:100%;height:110px;object-fit:cover;border-radius:12px;display:none"><label style="position:absolute;right:8px;bottom:8px;background:#000;padding:5px 10px;border-radius:20px;font-size:12px;color:#fff">📷 Cover<input type="file" hidden accept="image/*" onchange="changeCover(event)"></label></div><div id="profileInitial" style="width:90px;height:90px;border-radius:50%;background:#FFC107;color:#000;margin:-45px auto 0;display:flex;align-items:center;justify-content:center;font-size:36px;border:3px solid var(--bg)">M</div><img id="profilePic" style="width:90px;height:90px;border-radius:50%;margin:-45px auto 0;border:3px solid var(--bg);object-fit:cover;display:none"><label style="color:#FFC107;font-size:12px">Change Photo <input type="file" hidden accept="image/*" onchange="changePic(event)"></label><h2><span id="profileName">Munga Goon</span> <span id="goldTick" class="goldTick" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"/></svg></span></h2><p style="color:#8899A6"><span id="profileHandle">@munga</span> • Mombasa</p><p id="bioText">CEO of Fifteen Connect 🔥</p><p><b><span id="followersCount">120</span> Followers</b> • <b><span id="followingCount">85</span> Following</b> • <b><span id="viewersCount">-</span> Viewers</b></p><button class="btn-blue" onclick="editProfile()">Edit Profile</button><button class="btn-blue" onclick="toggleFollow(this)">Follow</button><button id="verifyBtn" class="btn-gold" style="margin-top:10px" onclick="openVerify()">✓ Get Verified - Get Premium</button><p id="verifyStatus" style="font-size:13px;color:#FFC107">Not Verified Yet</p></div><div class="card" style="margin-top:12px"><h3>✅ Account Verification</h3><p><b>Email:</b> <span id="emailStatus">Not Verified</span> <input id="emailInput" placeholder="Your email"><button onclick="sendEmailOTP()">Send Email OTP</button> <input id="emailOTP" placeholder="Enter OTP 1234"><button onclick="verifyEmail()">Verify Email</button></p><p><b>Phone:</b> <span id="phoneStatus">Not Verified</span> <input id="phoneInput" placeholder="07XX XXX XXX"><button onclick="sendPhoneOTP()">Send Phone OTP</button> <input id="phoneOTP" placeholder="Enter OTP 1234"><button onclick="verifyPhone()">Verify Phone</button></p><p><b>Free:</b> ID + Selfie <input type="file" accept="image/*"><input type="file" accept="image/*"><button class="btn-blue" onclick="submitFreeVerify()">Submit for Admin Approval</button></p></div><h3>My Posts</h3><div id="myPosts"></div></div>
+<!-- EMAIL LOGIN -->
+<div id="emailLogin" class="hidden">
+<input id="email" type="email" placeholder="you@gmail.com">
+<input id="emailPass" type="password" placeholder="Password (6+ characters)">
+<button onclick="emailSignup()">CREATE ACCOUNT WITH EMAIL</button>
+<button class="blue" onclick="emailLogin()">LOGIN WITH EMAIL</button>
+<p style="font-size:12px;color:#94a3b8">New user? Tap CREATE ACCOUNT. Already have account? Tap LOGIN.</p>
+</div>
 
-<div id="adminPage" class="page"><h3>🛡️ Admin Panel - Owner Only</h3><p style="color:#8899A6">PIN: 1234 • Live from Cloud</p><div class="card"><h4>💰 Paid Verifications - KSh 500</h4><p>Total Paid: <b id="paidCount">1</b> • Revenue: <b id="revenue">KSh 500</b></p><div id="paidList"><p>• Munga Goon - Paid ✅</p></div></div><div class="card"><h4>📄 Free Verification Requests</h4><div id="freeRequests"><p>No requests yet.</p></div><button class="btn-blue" onclick="approveFree()">Approve Selected</button></div><div class="card"><h4>👥 All Users (From Cloud)</h4><div id="adminUsers"><p>Loading...</p></div></div><div class="card"><h4>📢 Announce to All</h4><input id="adminAnnounce" placeholder="Announcement..."><button class="btn-blue" style="margin-top:8px" onclick="sendAnnounce()">Send Announcement</button></div></div>
+<div id="status"></div>
+</div>
 
-<div id="settingsPage" class="page"><h3>⚙️ Settings</h3><div class="card"><div class="setRow"><div><b>Edit Profile</b></div><button onclick="showPage('profilePage')">Open ›</button></div><div class="setRow"><div><b>Change Password</b></div><button onclick="changePassword()">Change</button></div><div class="setRow"><div><b>Admin Panel</b></div><button onclick="openAdmin()">Open Admin 🛡️</button></div><div class="setRow"><div><b>Get Verified</b></div><button class="btn-gold" style="width:auto;padding:6px 14px" onclick="openVerify()">Get Premium</button></div></div><div class="card"><div class="setRow"><div><b>Private Account</b></div><select style="width:90px"><option>Off</option><option>On</option></select></div><div class="setRow"><div><b>Theme</b></div><select style="width:110px" onchange="setTheme(this.value)"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></div></div><button onclick="logout()" style="width:100%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #333;margin-top:8px">Logout</button><button onclick="deleteAccount()" style="width:100%;padding:12px;border-radius:12px;background:#ff0000;color:#fff;border:none;margin-top:8px">Delete Account</button></div>
+<div id="profileBox" class="card hidden">
+<h3>Complete Your Profile</h3>
+<input id="displayName" placeholder="Your Name e.g. Domani">
+<input id="username" placeholder="Username e.g. domani">
+<button onclick="saveProfile()">SAVE ACCOUNT</button>
+</div>
 
-<div id="verifyModal" class="modal" onclick="if(event.target==this)closeVerify()"><div class="modalBox"><div style="display:flex;justify-content:space-between"><h2 style="margin:0">Get Verified <span class="goldTick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"/></svg></span></h2><button onclick="closeVerify()" style="background:none;border:none;font-size:20px;color:var(--text)">✕</button></div><h1 style="margin:5px 0">KSh 500 <span style="font-size:14px;color:#8899A6">/ month</span></h1><div style="line-height:2.1"><div>✓ <b>Gold Checkmark</b></div><div>✓ <b>Post Ranks Higher</b></div><div>✓ <b>See Profile Viewers</b></div><div>✓ <b>Creator Features - Gifts + Earnings</b></div></div><input id="mpesaPhone" placeholder="M-Pesa Number 07XX XXX XXX" style="margin-top:12px"><button class="btn-gold" onclick="payMpesa()">Pay KSh 500 via M-Pesa</button><p id="mpesaStatus" style="text-align:center;font-size:13px"></p></div></div>
+<div id="app" class="hidden">
+<div class="tabs">
+<button onclick="showTab('feed')">🏠 Feed</button>
+<button onclick="showTab('chat')">💬 Chat</button>
+<button class="sec" onclick="logout()">Logout</button>
+</div>
 
-<div class="bottom" id="mainBottom" style="display:none"><button class="active" onclick="showPage('homePage',this)">🏠 Home</button><button onclick="showPage('explorePage',this)">🔥 Explore</button><button onclick="showPage('notifPage',this)">🔔 Notif <span id="notifBadge" style="background:red;color:#fff;border-radius:50%;padding:0 6px;font-size:11px">4</span></button><button onclick="showPage('messagesPage',this)">💬 Chat</button><button onclick="showPage('profilePage',this)">👤 Profile</button><button onclick="showPage('adminPage',this)">🛡️ Admin</button><button onclick="showPage('settingsPage',this)">⚙️ Settings</button></div>
+<div id="feedTab" class="card">
+<h3>Create Post</h3>
+<textarea id="postText" placeholder="What's happening?"></textarea>
+<button onclick="createPost()">POST</button>
+<div id="posts"></div>
+</div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-<script src="script.js"></script></body></html>
+<div id="chatTab" class="card hidden">
+<h3>Public Chat</h3>
+<div id="messages"></div>
+<input id="chatInput" placeholder="Type message...">
+<button class="blue" onclick="sendMessage()">SEND</button>
+</div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
