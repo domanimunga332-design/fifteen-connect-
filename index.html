@@ -12,63 +12,92 @@
 <header class="top"><b>FIFTEEN CONNECT</b><span id="myName">Not logged in</span></header>
 
 <div id="loginBox" class="card">
-<h3>Login / Create Account</h3>
+<h2 style="text-align:center">Welcome to Fifteen Connect</h2>
 <div class="tabs"><button id="phoneTabBtn" onclick="showLogin('phone')">Phone</button><button id="emailTabBtn" class="sec" onclick="showLogin('email')">Email</button></div>
-<div id="phoneLogin"><input id="phone" type="tel" placeholder="0798512453" value="0798512453"><div id="recaptcha-container"></div><button onclick="sendOTP()">SEND REAL OTP</button><div id="otpBox" class="hidden"><input id="otp" placeholder="6-digit SMS code" maxlength="6"><button onclick="verifyOTP()">VERIFY & CONTINUE</button></div></div>
-<div id="emailLogin" class="hidden"><input id="email" type="email" placeholder="you@gmail.com"><input id="emailPass" type="password" placeholder="Password (6+ characters)"><button onclick="emailSignup()">CREATE ACCOUNT WITH EMAIL</button><button class="blue" onclick="emailLogin()">LOGIN WITH EMAIL</button></div>
+<div id="phoneLogin"><input id="phone" type="tel" placeholder="0798512453" value="0798512453"><div id="recaptcha-container"></div><button class="btn-main" onclick="sendOTP()">SEND REAL OTP</button><div id="otpBox" class="hidden"><input id="otp" placeholder="6-digit SMS code" maxlength="6"><button class="btn-main" onclick="verifyOTP()">VERIFY & CONTINUE</button></div></div>
+<div id="emailLogin" class="hidden"><input id="email" type="email" placeholder="you@gmail.com"><input id="emailPass" type="password" placeholder="Password (6+ characters)"><button class="btn-main" onclick="emailSignup()">CREATE ACCOUNT WITH EMAIL</button><button class="btn-blue" onclick="emailLogin()">LOGIN WITH EMAIL</button></div>
 <div id="status"></div>
 </div>
 
-<div id="profileBox" class="card hidden"><h3>Complete Your Profile</h3><input id="displayName" placeholder="Your Name"><input id="username" placeholder="Username"><input id="bioInput" placeholder="Your Bio e.g. 15 | Nairobi"><button onclick="saveProfile()">SAVE ACCOUNT</button></div>
+<div id="profileBox" class="card hidden"><h3>Complete Your Profile</h3><input id="displayName" placeholder="Your Name"><input id="username" placeholder="Username"><input id="bioInput" placeholder="Bio e.g. CEO of Fifteen Connect"><button class="btn-main" onclick="saveProfile()">SAVE ACCOUNT</button></div>
 
 <div id="app" class="hidden">
 <main class="main">
 <div id="feedTab">
 <div class="card">
-<h3>Stories (24h)</h3>
-<div id="stories" class="stories-row"></div>
-<input id="storyText" placeholder="Write a story...">
-<input id="storyImg" placeholder="Image link (optional)">
-<button onclick="postStory()">+ Add Story</button>
+<div class="stories-row" id="stories"></div>
+<input id="storyText" placeholder="Write a story..."><input id="storyImg" placeholder="Image link (optional)"><button class="btn-main" onclick="postStory()">+ Add Story</button>
 </div>
-<div class="card">
-<h3>Create Post</h3>
-<textarea id="postText" placeholder="What's happening?"></textarea>
-<button onclick="createPost()">POST</button>
-</div>
+<div class="card"><div style="display:flex;gap:10px"><div class="mini-avatar" id="composerAvatar">T</div><textarea id="postText" placeholder="What's happening?" style="margin:0"></textarea></div><button class="btn-main" style="margin-top:10px;width:100%" onclick="createPost()">POST</button></div>
 <div id="posts"></div>
 </div>
 
-<div id="chatTab" class="card hidden"><h3>Public Chat</h3><div id="messages"></div><input id="chatInput" placeholder="Type message..."><button class="blue" onclick="sendMessage()">SEND</button></div>
+<div id="chatTab" class="card hidden"><h3>Public Chat</h3><div id="messages"></div><input id="chatInput" placeholder="Type message..."><button class="btn-blue" onclick="sendMessage()">SEND</button></div>
 
 <div id="wellnessTab" class="card hidden">
-<h3>Wellness</h3><p>Take care of your mind. You are not alone.</p>
-<div class="well-card"><h4>Breathing</h4><p id="breathText">Breathe In...</p><button onclick="startBreathing()">Start 1 Min Breathing</button></div>
+<h3>Wellness</h3><p style="color:#94a3b8">Take care of your mind. You are not alone.</p>
+<div class="well-card"><h4>Breathing</h4><p id="breathText" style="font-size:20px">Breathe In...</p><button class="btn-main" onclick="startBreathing()">Start 1 Min Breathing</button></div>
 <div class="well-card"><h4>How are you feeling?</h4><div class="moods"><button onclick="saveMood('Great')">Great</button><button onclick="saveMood('Okay')">Okay</button><button onclick="saveMood('Stressed')">Stressed</button><button onclick="saveMood('Sad')">Sad</button></div><p id="moodMsg"></p></div>
-<div class="well-card"><h4>Water</h4><p>Glasses today: <b id="waterCount">0</b></p><button onclick="addWater()">+ Add Glass</button></div>
+<div class="well-card"><h4>Water</h4><p>Glasses today: <b id="waterCount">0</b></p><button class="btn-main" onclick="addWater()">+ Add Glass</button></div>
 <div class="well-card"><h4>Sleep Tip</h4><p>Put phone away 30 mins before sleep.</p></div>
 </div>
 
 <div id="notifTab" class="card hidden"><h3>Notifications</h3><div id="notifs"></div></div>
 
-<div id="profileTab" class="card hidden">
-<div class="profile-head"><div class="avatar-big" id="profileAvatar">T</div><div><h2 style="margin:0"><span id="profileName">-</span> <span id="verifiedBadge"></span></h2><p id="profileUser" style="margin:2px 0;color:#94a3b8">@-</p><p id="profileBioText"></p></div></div>
-<p id="profileEmail"></p><p id="profilePhone"></p>
-<button onclick="showEditProfile()">Edit Profile</button>
-<div id="editProfileBox" class="hidden edit-box"><input id="editName" placeholder="New Name"><input id="editUsername" placeholder="New Username"><input id="editBio" placeholder="Your Bio"><button onclick="saveEditedProfile()">SAVE CHANGES</button></div>
-<div class="verify-box"><h4>Yellow Verified Check - Benefits</h4><ul><li>Yellow starburst check next to your name</li><li>Appear at top in Feed</li><li>Trusted account</li><li>Priority in Chat</li></ul><button onclick="requestVerify()">Request Yellow Verification</button><p id="verifyMsg"></p></div>
-<h3>My Posts</h3><div id="myPosts"></div>
+<div id="profileTab" class="hidden">
+<div class="profile-card">
+<div class="cover" id="profileCover">FIFTEEN CONNECT</div>
+<div class="profile-top">
+<div class="avatar-big" id="profileAvatar">T</div>
+<button class="edit-btn" onclick="showEditProfile()">Edit Profile</button>
+</div>
+<div class="profile-info">
+<h2 style="margin:4px 0"><span id="profileName">-</span> <span id="verifiedBadge"></span></h2>
+<p class="handle" id="profileUser">@-</p>
+<p id="profileBioText"></p>
+<p class="stats"><b id="followerCount">120K</b> Followers • <b>85</b> Following • <b id="viewerCount">0</b> Profile Viewers</p>
+<p id="profileEmail" style="color:#94a3b8;font-size:13px"></p><p id="profilePhone" style="color:#94a3b8;font-size:13px"></p>
+</div>
+<button class="gold-btn" onclick="openVerify()">✓ Get Verified - Get Premium</button>
+<p id="verifyStatus" style="text-align:center;color:#facc15;font-size:13px"></p>
+
+<div id="editProfileBox" class="hidden edit-box"><input id="editName" placeholder="New Name"><input id="editUsername" placeholder="New Username"><input id="editBio" placeholder="Your Bio"><input id="editCover" placeholder="Cover image link (optional)"><button class="btn-main" onclick="saveEditedProfile()">SAVE CHANGES</button></div>
+
+<div class="verify-list card" style="margin:12px">
+<h4>✓ Account Verification</h4>
+<p>Email: <span id="emailVerifyStatus">Not Verified</span></p>
+<p>Phone: <span id="phoneVerifyStatus">Not Verified</span></p>
+</div>
+<h3 style="padding:0 16px">My Posts</h3><div id="myPosts" style="padding:0 16px 16px"></div>
+</div>
 </div>
 </main>
 
 <nav class="bottom-nav">
-<button onclick="showTab('feed')">Home</button>
-<button onclick="showTab('chat')">Chat</button>
-<button onclick="showTab('wellness')">Wellness</button>
-<button onclick="showTab('notif')">Notif <span id="notifCount"></span></button>
-<button onclick="showTab('profile')">Profile</button>
-<button class="sec" onclick="logout()">Logout</button>
+<button onclick="showTab('feed')">Home</button><button onclick="showTab('chat')">Chat</button><button onclick="showTab('wellness')">Wellness</button><button onclick="showTab('notif')">Notif <span id="notifCount"></span></button><button onclick="showTab('profile')">Profile</button><button class="sec" onclick="logout()">Logout</button>
 </nav>
+</div>
+
+<!-- VERIFY MODAL LIKE DEMO -->
+<div id="verifyModal" class="modal hidden">
+<div class="modal-box">
+<button class="close" onclick="closeVerify()">X</button>
+<h2>Get Verified <span style="color:#facc15">✓</span></h2>
+<p style="color:#94a3b8">Fifteen Premium • Verified Creator</p>
+<h2>KSh 500 <span style="font-size:14px;color:#94a3b8">/ month</span></h2>
+<ul class="benefits">
+<li>✓ Gold Checkmark - Connect Premium</li>
+<li>✓ Post Ranks Higher - Feed Boost</li>
+<li>✓ See Profile Viewers - Who viewed you</li>
+<li>✓ Creator Features - Gifts + Earnings</li>
+<li>✓ 18+ Exclusive Content / Paid Partnership</li>
+<li>✓ Longer Videos + Stories</li>
+</ul>
+<input id="mpesaNumber" placeholder="M-Pesa Number 07XX XXX XXX">
+<button class="gold-btn" onclick="payVerify()">Pay KSh 500 via M-Pesa</button>
+<p style="font-size:11px;color:#94a3b8;text-align:center">Cancel anytime • 1 Phone = 1 Account • Secure M-Pesa STK Push</p>
+<p id="payMsg" style="text-align:center;color:#4ade80"></p>
+</div>
 </div>
 <script src="script.js"></script>
 </body>
