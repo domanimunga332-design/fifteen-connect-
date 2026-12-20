@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fifteen Connect</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -10,69 +9,66 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-
-<div class="top"><b>🇰🇪 FIFTEEN CONNECT</b><span id="myName">Not logged in</span></div>
+<div class="top"><b>FIFTEEN CONNECT</b><span id="myName">Not logged in</span></div>
 
 <div id="loginBox" class="card">
 <h3>Login / Create Account</h3>
-
-<div class="tabs">
-<button id="phoneTabBtn" onclick="showLogin('phone')">📱 Phone</button>
-<button id="emailTabBtn" class="sec" onclick="showLogin('email')">📧 Email</button>
-</div>
-
-<!-- PHONE LOGIN -->
-<div id="phoneLogin">
-<input id="phone" type="tel" placeholder="0798512453" value="0798512453">
-<div id="recaptcha-container"></div>
-<button onclick="sendOTP()">SEND REAL OTP</button>
-<div id="otpBox" class="hidden">
-<input id="otp" placeholder="6-digit SMS code" maxlength="6">
-<button onclick="verifyOTP()">VERIFY & CONTINUE</button>
-</div>
-</div>
-
-<!-- EMAIL LOGIN -->
-<div id="emailLogin" class="hidden">
-<input id="email" type="email" placeholder="you@gmail.com">
-<input id="emailPass" type="password" placeholder="Password (6+ characters)">
-<button onclick="emailSignup()">CREATE ACCOUNT WITH EMAIL</button>
-<button class="blue" onclick="emailLogin()">LOGIN WITH EMAIL</button>
-<p style="font-size:12px;color:#94a3b8">New user? Tap CREATE ACCOUNT. Already have account? Tap LOGIN.</p>
-</div>
-
+<div class="tabs"><button id="phoneTabBtn" onclick="showLogin('phone')">Phone</button><button id="emailTabBtn" class="sec" onclick="showLogin('email')">Email</button></div>
+<div id="phoneLogin"><input id="phone" type="tel" placeholder="0798512453" value="0798512453"><div id="recaptcha-container"></div><button onclick="sendOTP()">SEND REAL OTP</button><div id="otpBox" class="hidden"><input id="otp" placeholder="6-digit SMS code" maxlength="6"><button onclick="verifyOTP()">VERIFY & CONTINUE</button></div></div>
+<div id="emailLogin" class="hidden"><input id="email" type="email" placeholder="you@gmail.com"><input id="emailPass" type="password" placeholder="Password (6+ characters)"><button onclick="emailSignup()">CREATE ACCOUNT WITH EMAIL</button><button class="blue" onclick="emailLogin()">LOGIN WITH EMAIL</button></div>
 <div id="status"></div>
 </div>
 
-<div id="profileBox" class="card hidden">
-<h3>Complete Your Profile</h3>
-<input id="displayName" placeholder="Your Name e.g. Domani">
-<input id="username" placeholder="Username e.g. domani">
-<button onclick="saveProfile()">SAVE ACCOUNT</button>
-</div>
+<div id="profileBox" class="card hidden"><h3>Complete Your Profile</h3><input id="displayName" placeholder="Your Name"><input id="username" placeholder="Username"><input id="bioInput" placeholder="Your Bio e.g. 15 | Nairobi"><button onclick="saveProfile()">SAVE ACCOUNT</button></div>
 
 <div id="app" class="hidden">
 <div class="tabs">
-<button onclick="showTab('feed')">🏠 Feed</button>
-<button onclick="showTab('chat')">💬 Chat</button>
+<button onclick="showTab('feed')">Feed</button>
+<button onclick="showTab('chat')">Chat</button>
+<button onclick="showTab('wellness')">Wellness</button>
+<button onclick="showTab('notif')">Notifications <span id="notifCount"></span></button>
+<button onclick="showTab('profile')">Profile</button>
 <button class="sec" onclick="logout()">Logout</button>
 </div>
 
-<div id="feedTab" class="card">
-<h3>Create Post</h3>
-<textarea id="postText" placeholder="What's happening?"></textarea>
-<button onclick="createPost()">POST</button>
-<div id="posts"></div>
+<div class="card">
+<h3>Stories (24h)</h3>
+<div id="stories" style="display:flex;gap:10px;overflow-x:auto"></div>
+<input id="storyText" placeholder="Write a story...">
+<input id="storyImg" placeholder="Image link (optional) e.g. https://...jpg">
+<button onclick="postStory()">+ Add Story</button>
 </div>
 
-<div id="chatTab" class="card hidden">
-<h3>Public Chat</h3>
-<div id="messages"></div>
-<input id="chatInput" placeholder="Type message...">
-<button class="blue" onclick="sendMessage()">SEND</button>
+<div id="feedTab" class="card"><h3>Create Post</h3><textarea id="postText" placeholder="What's happening?"></textarea><button onclick="createPost()">POST</button><div id="posts"></div></div>
+
+<div id="chatTab" class="card hidden"><h3>Public Chat</h3><div id="messages"></div><input id="chatInput" placeholder="Type message..."><button class="blue" onclick="sendMessage()">SEND</button></div>
+
+<div id="wellnessTab" class="card hidden">
+<h3>Wellness</h3><p>Take care of your mind. You are not alone.</p>
+<div class="wellness-grid">
+<div class="well-card"><h4>Breathing</h4><p id="breathText">Breathe In...</p><button onclick="startBreathing()">Start 1 Min Breathing</button></div>
+<div class="well-card"><h4>How are you feeling?</h4><div class="moods"><button onclick="saveMood('Great')">Great</button><button onclick="saveMood('Okay')">Okay</button><button onclick="saveMood('Stressed')">Stressed</button><button onclick="saveMood('Sad')">Sad</button></div><p id="moodMsg"></p></div>
+<div class="well-card"><h4>Water</h4><p>Glasses today: <b id="waterCount">0</b></p><button onclick="addWater()">+ Add Glass</button></div>
+<div class="well-card"><h4>Sleep Tip</h4><p>Put phone away 30 mins before sleep. Your mind needs rest too.</p></div>
 </div>
 </div>
 
+<div id="notifTab" class="card hidden"><h3>Notifications</h3><div id="notifs"></div></div>
+
+<div id="profileTab" class="card hidden">
+<h2><span id="profileName">-</span> <span id="verifiedBadge"></span></h2>
+<p id="profileUser">@-</p><p id="profileBioText"></p><p id="profileEmail"></p><p id="profilePhone"></p>
+<button onclick="showEditProfile()">Edit Profile</button>
+<div id="editProfileBox" class="hidden" style="margin-top:12px;background:#0f172a;padding:12px;border-radius:10px">
+<input id="editName" placeholder="New Name">
+<input id="editUsername" placeholder="New Username">
+<input id="editBio" placeholder="Your Bio">
+<button onclick="saveEditedProfile()">SAVE CHANGES</button>
+</div>
+<div class="verify-box"><h4>Yellow Verified Check - Benefits</h4><ul><li>Yellow starburst check next to your name</li><li>Appear at top in Feed</li><li>Trusted account</li><li>Priority in Chat</li></ul><button onclick="requestVerify()">Request Yellow Verification</button><p id="verifyMsg"></p></div>
+<h3>My Posts</h3><div id="myPosts"></div>
+</div>
+</div>
 <script src="script.js"></script>
 </body>
 </html>

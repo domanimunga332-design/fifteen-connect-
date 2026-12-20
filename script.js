@@ -1,147 +1,47 @@
-const firebaseConfig = {
-  apiKey: "AIzaSyDvZ3vBT8JdIrRK9LGSoXpzA5Rk0GdWhMA",
-  authDomain: "fifteen-connect.firebaseapp.com",
-  projectId: "fifteen-connect",
-  storageBucket: "fifteen-connect.firebasestorage.app",
-  messagingSenderId: "695768270492",
-  appId: "1:695768270492:web:dae3949c2f8ac3a9518f59",
-  measurementId: "G-W8F4R7S0CB"
-};
-
+const firebaseConfig = { apiKey:"AIzaSyDvZ3vBT8JdIrRK9LGSoXpzA5Rk0GdWhMA", authDomain:"fifteen-connect.firebaseapp.com", projectId:"fifteen-connect", storageBucket:"fifteen-connect.firebasestorage.app", messagingSenderId:"695768270492", appId:"1:695768270492:web:dae3949c2f8ac3a9518f59", measurementId:"G-W8F4R7S0CB" };
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
+const auth=firebase.auth(), db=firebase.firestore();
 auth.useDeviceLanguage();
-
-window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { 'size': 'normal' });
-
-let confirmationResult = null;
-let currentUser = null;
-let myProfile = null;
-
-function showLogin(type){
-  document.getElementById('phoneLogin').classList.toggle('hidden', type !== 'phone');
-  document.getElementById('emailLogin').classList.toggle('hidden', type !== 'email');
-  document.getElementById('phoneTabBtn').classList.toggle('sec', type !== 'phone');
-  document.getElementById('emailTabBtn').classList.toggle('sec', type !== 'email');
-}
-
-function formatPhone(p){
-  p = p.trim().replace(/\s/g,'');
-  if(p.startsWith('0')) return '+254' + p.slice(1);
-  if(p.startsWith('254')) return '+' + p;
-  return p;
-}
-
-// --- PHONE ---
-async function sendOTP(){
-  const phone = formatPhone(document.getElementById('phone').value);
-  document.getElementById('status').innerText = 'Sending real SMS to ' + phone + '...';
-  try{
-    confirmationResult = await auth.signInWithPhoneNumber(phone, window.recaptchaVerifier);
-    document.getElementById('otpBox').classList.remove('hidden');
-    document.getElementById('status').innerText = '✅ SMS sent! Check phone.';
-  }catch(e){ document.getElementById('status').innerText = '❌ ' + e.message; }
-}
-
-async function verifyOTP(){
-  const code = document.getElementById('otp').value.trim();
-  try{
-    const r = await confirmationResult.confirm(code);
-    currentUser = r.user;
-    checkProfile();
-  }catch(e){ document.getElementById('status').innerText = '❌ Wrong code: ' + e.message; }
-}
-
-// --- EMAIL ---
-async function emailSignup(){
-  const email = document.getElementById('email').value.trim();
-  const pass = document.getElementById('emailPass').value;
-  if(!email || pass.length < 6){ document.getElementById('status').innerText = '❌ Enter valid email + 6+ password'; return; }
-  document.getElementById('status').innerText = 'Creating email account...';
-  try{
-    const r = await auth.createUserWithEmailAndPassword(email, pass);
-    currentUser = r.user;
-    document.getElementById('status').innerText = '✅ Email account created!';
-    checkProfile();
-  }catch(e){ document.getElementById('status').innerText = '❌ ' + e.message; }
-}
-
-async function emailLogin(){
-  const email = document.getElementById('email').value.trim();
-  const pass = document.getElementById('emailPass').value;
-  if(!email || !pass){ document.getElementById('status').innerText = '❌ Enter email + password'; return; }
-  document.getElementById('status').innerText = 'Logging in...';
-  try{
-    const r = await auth.signInWithEmailAndPassword(email, pass);
-    currentUser = r.user;
-    checkProfile();
-  }catch(e){ document.getElementById('status').innerText = '❌ ' + e.message; }
-}
-
-// --- SHARED: PROFILE / POSTS / CHAT ---
-async function checkProfile(){
-  const doc = await db.collection('users').doc(currentUser.uid).get();
-  document.getElementById('loginBox').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  if(doc.exists){
-    myProfile = doc.data();
-    document.getElementById('myName').innerText = '@' + myProfile.username;
-  } else {
-    document.getElementById('profileBox').classList.remove('hidden');
-  }
-  loadPosts();
-  loadChat();
-}
-
-async function saveProfile(){
-  const name = document.getElementById('displayName').value.trim();
-  const username = document.getElementById('username').value.trim().toLowerCase().replace(/\s/g,'');
-  if(!name || !username){ alert('Fill name and username'); return; }
-  myProfile = { name, username, phone: currentUser.phoneNumber || '', email: currentUser.email || '', createdAt: firebase.firestore.FieldValue.serverTimestamp() };
-  await db.collection('users').doc(currentUser.uid).set(myProfile);
-  document.getElementById('profileBox').classList.add('hidden');
-  document.getElementById('myName').innerText = '@' + username;
-  alert('✅ Account saved in Firebase!');
-}
-
-async function createPost(){
-  const text = document.getElementById('postText').value.trim();
-  if(!text) return;
-  await db.collection('posts').add({ text, name: myProfile.name, username: myProfile.username, uid: currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-  document.getElementById('postText').value = '';
-}
-
-function loadPosts(){
-  db.collection('posts').orderBy('createdAt','desc').limit(30).onSnapshot(snap=>{
-    let html = '';
-    snap.forEach(d=>{ const p = d.data(); html += `<div class="post"><b>${p.name||'User'}</b> <span style="color:#94a3b8">@${p.username||''}</span><p>${p.text}</p></div>`; });
-    document.getElementById('posts').innerHTML = html || '<p>No posts yet. Be first!</p>';
-  });
-}
-
-async function sendMessage(){
-  const text = document.getElementById('chatInput').value.trim();
-  if(!text) return;
-  await db.collection('messages').add({ text, name: myProfile.name, username: myProfile.username, uid: currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-  document.getElementById('chatInput').value = '';
-}
-
-function loadChat(){
-  db.collection('messages').orderBy('createdAt','asc').limit(50).onSnapshot(snap=>{
-    let html = '';
-    snap.forEach(d=>{ const m = d.data(); const isMe = m.uid === currentUser.uid; html += `<div class="msg ${isMe?'me':''}"><b>${m.name}</b>: ${m.text}</div>`; });
-    const el = document.getElementById('messages');
-    el.innerHTML = html;
-    el.scrollTop = el.scrollHeight;
-  });
-}
-
-function showTab(t){
-  document.getElementById('feedTab').classList.toggle('hidden', t !== 'feed');
-  document.getElementById('chatTab').classList.toggle('hidden', t !== 'chat');
-}
-
+window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{'size':'normal'});
+let confirmationResult=null, currentUser=null, myProfile=null, allPosts=[], water=0;
+const VERIFIED_SVG = `<svg class="verify-badge" width="22" height="22" viewBox="0 0 24 24"><path fill="#facc15" d="M12 1l1.8 1.8 2.4-.6 1 2.2 2.4.5.2 2.4 2 1.4-.7 2.3 1.4 1.9-1.5 1.8.6 2.4-2 1.2-.5 2.4-2.4.4-1.5 2L12 23l-1.8-1.8-2.4.6-1-2.2-2.4-.5-.2-2.4-2-1.4.7-2.3L2.5 10l1.5-1.8-.6-2.4 2-1.2.5-2.4 2.4-.4L9.8 0z"/><path fill="#000" d="M10.2 15.5l-3-3 1.3-1.3 1.7 1.7 4.3-4.3 1.3 1.3z"/></svg>`;
+const ICONS = {
+ heart:`<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.4 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.3 0 5.3 3.6 3.7 6.7C19.5 16.3 12 21 12 21z"/></svg>`,
+ comment:`<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>`,
+ repost:`<svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14.9-3M20 15a8 8 0 0 1-14.9 3"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>`,
+ share:`<svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>`
+};
+function showLogin(t){ document.getElementById('phoneLogin').classList.toggle('hidden',t!=='phone'); document.getElementById('emailLogin').classList.toggle('hidden',t!=='email'); document.getElementById('phoneTabBtn').classList.toggle('sec',t!=='phone'); document.getElementById('emailTabBtn').classList.toggle('sec',t!=='email'); }
+function formatPhone(p){ p=p.trim().replace(/\s/g,''); if(p.startsWith('0')) return '+254'+p.slice(1); if(p.startsWith('254')) return '+'+p; return p; }
+async function sendOTP(){ const phone=formatPhone(document.getElementById('phone').value); document.getElementById('status').innerText='Sending to '+phone; try{ confirmationResult=await auth.signInWithPhoneNumber(phone, window.recaptchaVerifier); document.getElementById('otpBox').classList.remove('hidden'); document.getElementById('status').innerText='✅ SMS sent!'; }catch(e){ document.getElementById('status').innerText='❌ '+e.message; } }
+async function verifyOTP(){ try{ const r=await confirmationResult.confirm(document.getElementById('otp').value.trim()); currentUser=r.user; checkProfile(); }catch(e){ document.getElementById('status').innerText='❌ '+e.message; } }
+async function emailSignup(){ const email=document.getElementById('email').value.trim(), pass=document.getElementById('emailPass').value; if(!email||pass.length<6){ document.getElementById('status').innerText='❌ Email + 6+ password'; return; } try{ const r=await auth.createUserWithEmailAndPassword(email,pass); currentUser=r.user; checkProfile(); }catch(e){ document.getElementById('status').innerText='❌ '+e.message; } }
+async function emailLogin(){ const email=document.getElementById('email').value.trim(), pass=document.getElementById('emailPass').value; try{ const r=await auth.signInWithEmailAndPassword(email,pass); currentUser=r.user; checkProfile(); }catch(e){ document.getElementById('status').innerText='❌ '+e.message; } }
+async function checkProfile(){ const doc=await db.collection('users').doc(currentUser.uid).get(); document.getElementById('loginBox').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); if(doc.exists){ myProfile=doc.data(); document.getElementById('myName').innerHTML='@'+myProfile.username+(myProfile.verified?VERIFIED_SVG:''); } else document.getElementById('profileBox').classList.remove('hidden'); loadPosts(); loadChat(); loadProfile(); loadNotifs(); loadStories(); }
+async function saveProfile(){ const name=document.getElementById('displayName').value.trim(); const username=document.getElementById('username').value.trim().toLowerCase().replace(/\s/g,''); const bio=document.getElementById('bioInput').value.trim(); if(!name||!username){ alert('Fill name and username'); return; } myProfile={name,username,bio,phone:currentUser.phoneNumber||'',email:currentUser.email||'',verified:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()}; await db.collection('users').doc(currentUser.uid).set(myProfile); document.getElementById('profileBox').classList.add('hidden'); document.getElementById('myName').innerHTML='@'+username; loadProfile(); }
+async function createPost(){ const text=document.getElementById('postText').value.trim(); if(!text) return; await db.collection('posts').add({text,name:myProfile.name,username:myProfile.username,uid:currentUser.uid,likes:[],verified:!!myProfile.verified,repostOf:null,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); document.getElementById('postText').value=''; }
+async function addNotif(toUid, text){ if(toUid===currentUser.uid) return; await db.collection('notifications').add({toUid, fromName:myProfile.name, fromUser:myProfile.username, text, read:false, createdAt:firebase.firestore.FieldValue.serverTimestamp()}); }
+async function toggleLike(id, likes){ const has=likes.includes(currentUser.uid); const p=allPosts.find(x=>x.id===id); await db.collection('posts').doc(id).update({likes: has?firebase.firestore.FieldValue.arrayRemove(currentUser.uid):firebase.firestore.FieldValue.arrayUnion(currentUser.uid)}); if(!has) addNotif(p.uid,'liked your post'); }
+async function repostPost(id){ const p=allPosts.find(x=>x.id===id); await db.collection('posts').add({text:p.text,name:myProfile.name,username:myProfile.username,uid:currentUser.uid,likes:[],verified:!!myProfile.verified,repostOf:p.username,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); addNotif(p.uid,'reposted your post'); alert('Reposted!'); }
+async function sharePost(id){ const p=allPosts.find(x=>x.id===id); const text=`Fifteen Connect - ${p.name} (@${p.username}): ${p.text}`; if(navigator.share){ try{ await navigator.share({title:'Fifteen Connect',text,url:location.href}); }catch(e){} } else { navigator.clipboard.writeText(text+' '+location.href); alert('Link copied!'); } }
+async function toggleComments(id){ const el=document.getElementById('c-'+id); el.classList.toggle('hidden'); if(!el.classList.contains('hidden')) loadComments(id); }
+async function loadComments(postId){ const snap=await db.collection('posts').doc(postId).collection('comments').orderBy('createdAt','asc').get(); let h=''; snap.forEach(d=>{ const c=d.data(); h+=`<div class="comment"><b>${c.name}</b> @${c.username}: ${c.text}</div>`; }); document.getElementById('list-'+postId).innerHTML=h||'No comments yet'; }
+async function addComment(postId){ const inp=document.getElementById('in-'+postId); const text=inp.value.trim(); if(!text) return; const p=allPosts.find(x=>x.id===postId); await db.collection('posts').doc(postId).collection('comments').add({text,name:myProfile.name,username:myProfile.username,uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); addNotif(p.uid,'commented on your post: '+text); inp.value=''; loadComments(postId); }
+function renderPosts(){ let html=''; allPosts.forEach(p=>{ const liked=(p.likes||[]).includes(currentUser.uid); html+=`<div class="post">${p.repostOf?`<small style="color:#4ade80">Reposted from @${p.repostOf}</small><br>`:''}<b>${p.name}</b> ${p.verified?VERIFIED_SVG:''} <span style="color:#94a3b8">@${p.username}</span><p>${p.text}</p><div class="actions"><button class="icon-btn ${liked?'liked':''}" onclick="toggleLike('${p.id}', ${JSON.stringify(p.likes||[]).replace(/"/g,"'")})">${ICONS.heart} ${(p.likes||[]).length}</button><button class="icon-btn" onclick="toggleComments('${p.id}')">${ICONS.comment} Comment</button><button class="icon-btn" onclick="repostPost('${p.id}')">${ICONS.repost} Repost</button><button class="icon-btn" onclick="sharePost('${p.id}')">${ICONS.share} Share</button></div><div id="c-${p.id}" class="comments hidden"><div id="list-${p.id}"></div><input id="in-${p.id}" placeholder="Write comment..."><button onclick="addComment('${p.id}')">Send Comment</button></div></div>`; }); document.getElementById('posts').innerHTML=html||'<p>No posts yet</p>'; const mine=allPosts.filter(p=>p.uid===currentUser.uid); document.getElementById('myPosts').innerHTML=mine.map(p=>`<div class="post"><p>${p.text}</p><small>Likes: ${(p.likes||[]).length}</small></div>`).join('')||'<p>No posts yet</p>'; }
+function loadPosts(){ db.collection('posts').orderBy('createdAt','desc').limit(50).onSnapshot(snap=>{ allPosts=[]; snap.forEach(d=>{ allPosts.push({id:d.id,...d.data()}); }); renderPosts(); }); }
+async function sendMessage(){ const text=document.getElementById('chatInput').value.trim(); if(!text) return; await db.collection('messages').add({text,name:myProfile.name,username:myProfile.username,uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); document.getElementById('chatInput').value=''; }
+function loadChat(){ db.collection('messages').orderBy('createdAt','asc').limit(50).onSnapshot(snap=>{ let html=''; snap.forEach(d=>{ const m=d.data(); html+=`<div class="msg ${m.uid===currentUser.uid?'me':''}"><b>${m.name}</b>: ${m.text}</div>`; }); const el=document.getElementById('messages'); el.innerHTML=html; el.scrollTop=el.scrollHeight; }); }
+function loadProfile(){ if(!myProfile) return; document.getElementById('profileName').innerText=myProfile.name; document.getElementById('verifiedBadge').innerHTML=myProfile.verified?VERIFIED_SVG:''; document.getElementById('profileUser').innerText='@'+myProfile.username; document.getElementById('profileBioText').innerText=myProfile.bio||''; document.getElementById('profileEmail').innerText=myProfile.email?'Email: '+myProfile.email:''; document.getElementById('profilePhone').innerText=myProfile.phone?'Phone: '+myProfile.phone:''; document.getElementById('verifyMsg').innerText=myProfile.verified?'You are verified!':myProfile.verifyRequested?'Request sent - waiting for approval':''; }
+function showEditProfile(){ document.getElementById('editProfileBox').classList.toggle('hidden'); document.getElementById('editName').value=myProfile.name||''; document.getElementById('editUsername').value=myProfile.username||''; document.getElementById('editBio').value=myProfile.bio||''; }
+async function saveEditedProfile(){ const name=document.getElementById('editName').value.trim(); const username=document.getElementById('editUsername').value.trim().toLowerCase().replace(/\s/g,''); const bio=document.getElementById('editBio').value.trim(); if(!name||!username){ alert('Name + username required'); return; } await db.collection('users').doc(currentUser.uid).update({name,username,bio}); myProfile.name=name; myProfile.username=username; myProfile.bio=bio; document.getElementById('editProfileBox').classList.add('hidden'); document.getElementById('myName').innerHTML='@'+username+(myProfile.verified?VERIFIED_SVG:''); loadProfile(); alert('Profile updated!'); }
+async function requestVerify(){ await db.collection('users').doc(currentUser.uid).update({verifyRequested:true}); document.getElementById('verifyMsg').innerText='Request sent! Admin will approve you.'; }
+function loadNotifs(){ db.collection('notifications').where('toUid','==',currentUser.uid).orderBy('createdAt','desc').limit(20).onSnapshot(snap=>{ let h=''; let unread=0; snap.forEach(d=>{ const n=d.data(); if(!n.read) unread++; h+=`<div class="post"><b>@${n.fromUser}</b> ${n.text}</div>`; }); document.getElementById('notifs').innerHTML=h||'<p>No notifications yet</p>'; document.getElementById('notifCount').innerText=unread?`(${unread})`:''; }); }
+async function postStory(){ const text=document.getElementById('storyText').value.trim(); const img=document.getElementById('storyImg').value.trim(); if(!text&&!img){ alert('Write something or add image link'); return; } await db.collection('stories').add({text,img,name:myProfile.name,username:myProfile.username,uid:currentUser.uid,verified:!!myProfile.verified,expiresAt:new Date(Date.now()+24*60*60*1000),createdAt:firebase.firestore.FieldValue.serverTimestamp()}); document.getElementById('storyText').value=''; document.getElementById('storyImg').value=''; alert('Story posted! Expires in 24h'); }
+function loadStories(){ db.collection('stories').orderBy('createdAt','desc').limit(20).onSnapshot(snap=>{ let html=''; const now=Date.now(); snap.forEach(d=>{ const s=d.data(); if(s.expiresAt && s.expiresAt.toDate().getTime()<now) return; html+=`<div onclick="viewStory('${d.id}')" style="min-width:90px;background:#0f172a;padding:10px;border-radius:12px;border:2px solid #facc15;text-align:center;cursor:pointer"><div style="width:50px;height:50px;border-radius:50%;background:#facc15;color:#000;display:flex;align-items:center;justify-content:center;font-weight:bold;margin:0 auto">${(s.name||'U')[0]}</div><p style="font-size:12px;margin:6px 0 0">@${s.username}</p><p style="font-size:11px;color:#94a3b8;margin:2px 0">${(s.text||'').slice(0,20)}</p></div>`; }); document.getElementById('stories').innerHTML=html||'<p style="font-size:13px">No stories yet. Be first!</p>'; }); }
+async function viewStory(id){ const doc=await db.collection('stories').doc(id).get(); const s=doc.data(); alert(`Story by @${s.username}:\n\n${s.text||''}\n\n${s.img?'Image: '+s.img:''}`); if(s.img) window.open(s.img,'_blank'); }
+function startBreathing(){ let i=0; const el=document.getElementById('breathText'); const iv=setInterval(()=>{ i++; el.innerText=i%2?'Breathe Out...':'Breathe In...'; if(i>12){ clearInterval(iv); el.innerText='Well done. You are calm.'; } },4000); }
+async function saveMood(m){ document.getElementById('moodMsg').innerText='Saved: You feel '+m+'. Take care of yourself.'; await db.collection('moods').add({uid:currentUser.uid,mood:m,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); }
+function addWater(){ water++; document.getElementById('waterCount').innerText=water; }
+function showTab(t){ ['feedTab','chatTab','wellnessTab','notifTab','profileTab'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById(t==='feed'?'feedTab':t==='chat'?'chatTab':t==='wellness'?'wellnessTab':t==='notif'?'notifTab':'profileTab').classList.remove('hidden'); if(t==='profile') loadProfile(); }
 function logout(){ auth.signOut().then(()=>location.reload()); }
-
-auth.onAuthStateChanged(u=>{ if(u){ currentUser = u; checkProfile(); } });
+auth.onAuthStateChanged(u=>{ if(u){ currentUser=u; checkProfile(); } });
